@@ -56,9 +56,11 @@ npx supabase db push
 **2. login.** No painel do Supabase, em Authentication:
 
 - crie o seu usuário em **Users** (depois do passo 1, para nascer com perfil e filas) e copie o ID
+- a senha desse usuário também serve para entrar: use uma longa e só dele
 - desligue a criação de contas novas (*Allow new users to sign up*)
 - em **URL Configuration**, ponha o endereço do painel e `https://SEU-PAINEL/auth/confirmar`
-- no modelo de e-mail **Magic Link**, use o corpo abaixo. O código serve para entrar pelo app instalado, já que o link abre no navegador
+- sem servidor de e-mail próprio (SMTP), o Supabase só entrega para e-mails da sua organização, com poucos envios por hora, e o link só abre no navegador em que foi pedido
+- com SMTP configurado, no modelo de e-mail **Magic Link**, use o corpo abaixo. O código serve para entrar pelo app instalado, já que o link abre no navegador
 
 ```html
 <h2>trevo_</h2>

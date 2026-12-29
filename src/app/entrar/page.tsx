@@ -8,8 +8,8 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
   return (
     <Publica>
       <section className="estreita">
-        <h1>entre sem senha.</h1>
-        {erro && <p className="erro" role="alert">esse link expirou ou já foi usado. peça outro abaixo.</p>}
+        <h1>entrar.</h1>
+        {erro && <p className="erro" role="alert">não deu para entrar com esse link. ele vale uma vez e só abre no navegador em que foi pedido. peça outro ou use a senha.</p>}
         <FormEntrar />
       </section>
     </Publica>
