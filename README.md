@@ -1,8 +1,8 @@
-# trevo_
+# doum trevo
 
-A rota certa para cada tarefa. Você escreve o que precisa; o trevo_ escolhe qual das suas IAs resolve melhor, mostra quanto custou e só publica ou agenda com a sua aprovação.
+A rota certa para cada tarefa. Você escreve o que precisa; o doum trevo escolhe qual das suas IAs resolve melhor, mostra quanto custou e só publica ou agenda com a sua aprovação.
 
-Projeto open source da [Doum Tecnologia](https://doumtecnologia.com.br). simples. funcional. livre.
+Projeto open source da [Doum Tecnologia](https://doumtecnologia.com.br). No painel, ele assina trevo_. simples. funcional. livre.
 
 ## o problema
 
@@ -110,3 +110,5 @@ Achou uma falha? Fale pelo site da Doum antes de abrir uma issue pública.
 ## licença
 
 [AGPL-3.0](LICENSE). Pode usar, mudar e distribuir. Quem oferecer uma versão modificada como serviço precisa abrir o código dela. O n8n é uma dependência externa com [licença própria](https://docs.n8n.io/sustainable-use-license/), de código disponível, não open source.
+
+O código é livre; o nome não faz parte da licença. Versão modificada e oferecida ao público precisa de outro nome: veja [MARCA.md](MARCA.md).

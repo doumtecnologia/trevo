@@ -7,7 +7,7 @@ export default function Privacidade() {
     <Publica>
       <article className="texto">
         <h1>privacidade, sem letra miúda.</h1>
-        <p>Vale para esta instalação do trevo_, mantida pela Doum Tecnologia. Atualizada em 28 de dezembro de 2026. Se você instalou o seu, você é o responsável pelos dados e deve ajustar este texto.</p>
+        <p>Vale para esta instalação do doum trevo, mantida pela Doum Tecnologia. Atualizada em 28 de dezembro de 2026. Se você instalou o seu, você é o responsável pelos dados e deve ajustar este texto.</p>
         <h2>o que é guardado</h2>
         <ul>
           <li>Seu e-mail, para o login.</li>

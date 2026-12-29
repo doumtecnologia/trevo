@@ -6,7 +6,7 @@ export default function Inicio() {
     <Publica>
       <section className="abertura">
         <h1>a rota certa para cada tarefa.</h1>
-        <p>Você escreve o que precisa. O trevo_ escolhe qual das suas IAs resolve melhor, mostra quanto custou e só publica ou agenda com a sua aprovação.</p>
+        <p>Você escreve o que precisa. O doum trevo escolhe qual das suas IAs resolve melhor, mostra quanto custou e só publica ou agenda com a sua aprovação.</p>
         <div className="acoes"><Link className="principal" href="/demo">ver a demo</Link><Link className="secundario" href="/entrar">entrar</Link></div>
       </section>
       <section className="console" aria-label="exemplo de rotas">

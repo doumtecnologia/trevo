@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default (): MetadataRoute.Manifest => ({
-  name: "trevo_", short_name: "trevo_", description: "a rota certa para cada tarefa",
+  name: "doum trevo", short_name: "trevo_", description: "a rota certa para cada tarefa",
   lang: "pt-BR", start_url: "/painel", scope: "/", display: "standalone",
   background_color: "#141312", theme_color: "#141312",
   icons: [
