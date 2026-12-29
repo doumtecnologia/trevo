@@ -36,6 +36,7 @@ aprovou no painel ──> n8n ──> facebook · google agenda
 - `src/lib/maestro.ts`: a ordem das coisas: classificar, reservar, chamar, acertar, entregar
 - `src/lib/provedores.ts`: um adaptador por provedor
 - `supabase/migrations`: esquema, regras de negócio, acesso e tabela de preços
+- `src/componentes/logos.ts`: onde ligar os logos oficiais das IAs (veja `public/provedores/LEIA.md`)
 - `n8n/`: entradas, execução do que foi aprovado e avisos
 - `docs/decisoes`: por que cada coisa é assim
 

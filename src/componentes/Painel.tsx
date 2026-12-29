@@ -6,6 +6,7 @@ import { custoUsd, estimar, precoVigente } from "@/lib/custo";
 import { classificar, NOME_ROTA } from "@/lib/rotas";
 import type { Aprovacao, DadosPainel, EstadoTarefa, Proposta, PropostaAgendar, PropostaPublicar, Rota, RotaComIA, Tarefa } from "@/lib/tipos";
 import { brl, inteiro, quando, segundos, usd } from "./formato";
+import { corDa, IA } from "./IA";
 import { Marca } from "./Marca";
 
 const NOME_ABA: Record<Aba, string> = { rotear: "rotear", aprovar: "aprovar", historico: "histórico", consumo: "consumo", ajustes: "ajustes" };
@@ -110,7 +111,7 @@ function Rotear({ dados, acoes, aoMudarAba }: Pick<Props, "dados" | "acoes" | "a
           {ROTAS_IA.map((r) => (
             <button key={r} type="button" disabled={ocupado} aria-pressed={forcada === r} data-ativa={rota === r || undefined}
               onClick={() => setForcada(forcada === r ? null : r)}>
-              <i aria-hidden="true" />{NOME_ROTA[r]}
+              <IA provedor={dados.modelos.find((m) => m.id === dados.filas[r][0])?.provedor_id} />{NOME_ROTA[r]}
             </button>
           ))}
         </div>
@@ -164,11 +165,12 @@ function LinhaTarefa({ t, aberta, aoMudarAba }: { t: Tarefa; aberta?: boolean; a
     <li>
       <details open={aberta}>
         <summary>
-          <span className="pedido-curto">{t.pedido}</span>
+          <IA provedor={t.consumos.at(-1)?.provedor_id} />
+          <div><span className="pedido-curto">{t.pedido}</span>
           <span className="meta">
             <span className={`estado ${t.estado}`}>{ESTADO[t.estado]}</span>
             <span>{NOME_ROTA[t.rota]}</span><span>{custo ? usd(custo) : "custo zero"}</span><span>{quando(t.criado_em)}</span>
-          </span>
+          </span></div>
         </summary>
         <div className="detalhe">
           {t.extras.imagem_url && <img src={t.extras.imagem_url} alt={`imagem gerada para: ${t.pedido.slice(0, 120)}`} />}
@@ -240,7 +242,7 @@ function Cartao({ t, acoes }: { t: Tarefa; acoes: Acoes }) {
   const valido = a.acao === "publicar" ? !!post.texto.trim() : !!ev.titulo.trim() && Date.parse(ev.fim) > Date.parse(ev.inicio);
 
   return (
-    <form className="cartao" onSubmit={(e) => { e.preventDefault(); rodar(() => acoes.decidir(a.id, true, c)); }}>
+    <form className="cartao" style={corDa(t.consumos.at(-1)?.provedor_id)} onSubmit={(e) => { e.preventDefault(); rodar(() => acoes.decidir(a.id, true, c)); }}>
       <p className="rotulo">{a.acao === "publicar" ? "publicar na página do facebook" : "criar no google agenda"}</p>
       <p className="fraco">pedido: {t.pedido}</p>
       {a.acao === "publicar" ? (
@@ -288,7 +290,7 @@ function Historico({ dados, exportar, aoMudarAba }: Pick<Props, "dados" | "expor
 // --------------------------------------------------------------------- consumo
 
 function Consumo({ dados }: { dados: DadosPainel }) {
-  const nome = Object.fromEntries(dados.modelos.map((m) => [m.id, m.nome]));
+  const modelo = Object.fromEntries(dados.modelos.map((m) => [m.id, m]));
   const grupos = new Map<string, { custo: number; tokens: number; vezes: number; ms: number; cronometradas: number }>();
   for (const c of dados.consumo_mes) {
     const g = grupos.get(c.modelo_id) ?? { custo: 0, tokens: 0, vezes: 0, ms: 0, cronometradas: 0 };
@@ -307,8 +309,8 @@ function Consumo({ dados }: { dados: DadosPainel }) {
       {linhas.length === 0 ? <p className="vazio">nenhum gasto neste mês.</p> : (
         <ul className="barras">{linhas.map(([m, g]) => (
           <li key={m}>
-            <p><span>{nome[m] ?? m}</span><strong>{usd(g.custo)}</strong></p>
-            <div className="barra" aria-hidden="true"><div style={{ width: `${(g.custo / maior) * 100}%` }} /></div>
+            <p><span className="com-ia"><IA provedor={modelo[m]?.provedor_id} />{modelo[m]?.nome ?? m}</span><strong>{usd(g.custo)}</strong></p>
+            <div className="barra" aria-hidden="true" style={corDa(modelo[m]?.provedor_id)}><div style={{ width: `${(g.custo / maior) * 100}%` }} /></div>
             <p className="fraco">{g.vezes} {g.vezes === 1 ? "chamada" : "chamadas"} · {inteiro(g.tokens)} tokens{g.cronometradas ? ` · ${segundos(g.ms / g.cronometradas)} em média` : ""}</p>
           </li>))}</ul>
       )}
@@ -342,7 +344,7 @@ function Chave({ id, nome, atual, acoes }: { id: string; nome: string; atual?: {
   const { ocupado, erro, rodar } = useAcao();
   return (
     <form className="linha-chave" onSubmit={(e) => { e.preventDefault(); rodar(() => acoes.guardarChave(id, v), () => setV("")); }}>
-      <label htmlFor={`chave-${id}`}>{nome} {atual ? <span className="ok">conectado, final {atual.final}</span> : <span className="fraco">sem chave</span>}</label>
+      <label htmlFor={`chave-${id}`}><IA provedor={id} nome={nome} />{nome} {atual ? <span className="ok">conectado, final {atual.final}</span> : <span className="fraco">sem chave</span>}</label>
       <div className="junto">
         <input id={`chave-${id}`} type="password" autoComplete="off" spellCheck={false} value={v} onChange={(e) => setV(e.target.value)} placeholder={atual ? "colar nova chave para trocar" : "colar chave de api"} />
         <button className="secundario" disabled={ocupado || v.trim().length < 20}>{atual ? "trocar" : "conectar"}</button>
