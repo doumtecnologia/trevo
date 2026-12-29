@@ -18,7 +18,7 @@ export default function Inicio() {
           imagem            gemini{"\n"}
           redes sociais     muse, com aprovação{"\n"}
           agenda            muse, com aprovação{"\n"}
-          conta e data      regra local, <span className="ok">custo zero</span>
+          conta e data      local, <span className="ok">custo zero</span>
         </pre>
       </section>
       <section className="colunas">
