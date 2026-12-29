@@ -1,0 +1,14 @@
+project_id = "trevo"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/confirmar"]
+# projeto de uso próprio: ninguém cria conta sozinho
+enable_signup = false
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true

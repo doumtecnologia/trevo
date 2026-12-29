@@ -1,0 +1,276 @@
+{
+  "name": "trevo · 04 ação aprovada",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trevo-acao",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ação-aprovada",
+      "name": "ação aprovada",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "trevo-acao",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CREDENCIAL_TREVO_SAIDA",
+          "name": "trevo saída"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "publicar",
+                    "leftValue": "={{ $json.body.acao }}",
+                    "rightValue": "publicar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "publicar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "agendar",
+                    "leftValue": "={{ $json.body.acao }}",
+                    "rightValue": "agendar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "agendar"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "qual-ação",
+      "name": "qual ação",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/VERSAO-DA-GRAPH-API/ID-DA-PAGINA/feed",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: $json.body.conteudo.texto }) }}",
+        "options": {
+          "timeout": 40000
+        }
+      },
+      "id": "publicar-no-facebook",
+      "name": "publicar no facebook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        -100
+      ],
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "CREDENCIAL_FACEBOOK",
+          "name": "facebook"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "event",
+        "operation": "create",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID-DA-AGENDA"
+        },
+        "start": "={{ $json.body.conteudo.inicio }}",
+        "end": "={{ $json.body.conteudo.fim }}",
+        "additionalFields": {
+          "summary": "={{ $json.body.conteudo.titulo }}",
+          "location": "={{ $json.body.conteudo.local }}",
+          "description": "={{ $json.body.conteudo.descricao }}"
+        }
+      },
+      "id": "criar-na-agenda",
+      "name": "criar na agenda",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        460,
+        140
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "CREDENCIAL_GOOGLE_AGENDA",
+          "name": "google agenda"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, referencia: String($json.id ?? \"\") }) }}",
+        "options": {}
+      },
+      "id": "deu-certo",
+      "name": "deu certo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: null, erro: \"o destino não confirmou\" }) }}",
+        "options": {}
+      },
+      "id": "conferir",
+      "name": "conferir",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## o que você aprovou\no painel só chama este fluxo depois da aprovação. sem nova tentativa automática: repetir poderia publicar duas vezes.\ntroque VERSAO-DA-GRAPH-API, ID-DA-PAGINA e ID-DA-AGENDA.",
+        "height": 200,
+        "width": 520
+      },
+      "id": "leia-antes",
+      "name": "leia antes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "ação aprovada": {
+      "main": [
+        [
+          {
+            "node": "qual ação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "qual ação": {
+      "main": [
+        [
+          {
+            "node": "publicar no facebook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "criar na agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "publicar no facebook": {
+      "main": [
+        [
+          {
+            "node": "deu certo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "conferir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criar na agenda": {
+      "main": [
+        [
+          {
+            "node": "deu certo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "conferir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "timezone": "America/Sao_Paulo"
+  },
+  "pinData": {}
+}

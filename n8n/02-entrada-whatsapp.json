@@ -1,0 +1,220 @@
+{
+  "name": "trevo · 02 entrada whatsapp",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "id": "mensagem",
+      "name": "mensagem",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "trevo-whatsapp",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "CREDENCIAL_WHATSAPP_GATILHO",
+          "name": "whatsapp gatilho"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.messages?.[0]?.from ?? '' }}",
+              "rightValue": "SEU-NUMERO-COM-DDI",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "sou-eu",
+      "name": "sou eu",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.messages[0].text?.body ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "tem-texto",
+      "name": "tem texto",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ENDERECO-DO-PAINEL/api/entrada",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ origem: 'whatsapp', pedido: $json.messages[0].text.body, id_externo: String($json.messages[0].id) }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "enviar-ao-trevo",
+      "name": "enviar ao trevo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CREDENCIAL_TREVO_ENTRADA",
+          "name": "trevo entrada"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "ID-DO-NUMERO-NO-WHATSAPP",
+        "recipientPhoneNumber": "={{ $('mensagem').item.json.messages[0].from }}",
+        "messageType": "text",
+        "textBody": "={{ ($json.texto || 'não consegui falar com o trevo_. confira no painel antes de mandar de novo.').slice(0, 4000) }}",
+        "additionalFields": {}
+      },
+      "id": "responder",
+      "name": "responder",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "whatsAppApi": {
+          "id": "CREDENCIAL_WHATSAPP",
+          "name": "whatsapp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## entrada pelo whatsapp\nusa a api oficial (cloud api da meta). troque ENDERECO-DO-PAINEL, SEU-NUMERO-COM-DDI (só dígitos) e ID-DO-NUMERO-NO-WHATSAPP.",
+        "height": 200,
+        "width": 520
+      },
+      "id": "leia-antes",
+      "name": "leia antes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "mensagem": {
+      "main": [
+        [
+          {
+            "node": "sou eu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "sou eu": {
+      "main": [
+        [
+          {
+            "node": "tem texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tem texto": {
+      "main": [
+        [
+          {
+            "node": "enviar ao trevo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviar ao trevo": {
+      "main": [
+        [
+          {
+            "node": "responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "timezone": "America/Sao_Paulo"
+  },
+  "pinData": {}
+}

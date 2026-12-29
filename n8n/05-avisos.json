@@ -1,0 +1,90 @@
+{
+  "name": "trevo · 05 avisos",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trevo-aviso",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "aviso",
+      "name": "aviso",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "trevo-aviso",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CREDENCIAL_TREVO_SAIDA",
+          "name": "trevo saída"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "SEU-ID-DO-TELEGRAM",
+        "text": "={{ $json.body.texto + '\\n' + $json.body.link }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "mandar-no-telegram",
+      "name": "mandar no telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "CREDENCIAL_TELEGRAM",
+          "name": "telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## avisos\nteto em 80%, teto atingido e ação esperando aprovação. troque SEU-ID-DO-TELEGRAM.",
+        "height": 200,
+        "width": 520
+      },
+      "id": "leia-antes",
+      "name": "leia antes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "aviso": {
+      "main": [
+        [
+          {
+            "node": "mandar no telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "timezone": "America/Sao_Paulo"
+  },
+  "pinData": {}
+}
